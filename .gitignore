@@ -53,3 +53,6 @@ data.before-restore-*/
 config/
 .kit-previous/
 dist-kit/
+docker-compose.db.yml
+start-aksor-khmer-bi.bat
+docker-compose.db.yml

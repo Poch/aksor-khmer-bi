@@ -40,7 +40,8 @@ services:
     volumes:
       # The database files, in a plain folder next to the rest of Aksor's data. Back it up with
       # `./deployment.sh backup` (a pg_dump), not by copying this folder while Postgres runs.
-      - ./data/postgres:/var/lib/postgresql/data:z
+      # Local change for Windows: a bind mount on NTFS can't get the 0700 permissions Postgres requires.
+      - aksor-pgdata:/var/lib/postgresql/data
     # No `ports:` on purpose -- only containers on aksor-network can reach the database.
     # For a client on the host: docker compose -p aksor-db -f docker-compose.db.yml exec postgres psql -U aksor aksor_khmer_bi
     healthcheck:
@@ -48,6 +49,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+volumes:
+  aksor-pgdata:
+    name: aksor-pgdata
 
 networks:
   default:
