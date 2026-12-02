@@ -4,6 +4,8 @@ import { api, ApiError } from "../api";
 import { initialValue } from "../dateFormat";
 import { downloadBlob } from "../download";
 import DateTimeField from "./DateTimeField";
+import PeriodPresetButtons from "./PeriodPresetButtons";
+import { isPresetParam, presetShape, presetValues, type PeriodPreset } from "../periodPresets";
 import { ReportViewerShell } from "./ReportSkeleton";
 import type { ParameterType, RenderFormat, RunForm, RunFormParameter } from "../types";
 
@@ -152,6 +154,8 @@ export default function RunReportPage({
   // when the viewer isn't mounted yet to say anything itself.
   const [previewing, setPreviewing] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
+  // The quick-select button whose dates are in the form; cleared as soon as a period date is edited by hand.
+  const [activePreset, setActivePreset] = useState<PeriodPreset | null>(null);
   const busy = previewing || downloading;
 
   useEffect(() => {
@@ -159,6 +163,7 @@ export default function RunReportPage({
     setLoadError(null);
     setSubmitted(null);
     setPreviewing(false);
+    setActivePreset(null);
     api
       .getRunForm(reportId)
       .then((f) => {
@@ -175,6 +180,8 @@ export default function RunReportPage({
   }, [reportId]);
 
   const canPreview = form?.formats.includes("pdf") ?? false;
+  // Which "Last Month" / "Year to Date" buttons apply to this report's filters (null: none).
+  const shape = presetShape(form?.parameters ?? []);
 
   // The viewer (and pdf.js with it) is a big lazy chunk. Start fetching it
   // as soon as we know this report previews -- while the user is still
@@ -238,13 +245,25 @@ export default function RunReportPage({
             <SlidersHorizontal size={13} aria-hidden="true" />
             Filters
           </div>
+          {shape && (
+            <PeriodPresetButtons
+              active={activePreset}
+              onPick={(preset) => {
+                setValues((prev) => ({ ...prev, ...presetValues(preset, new Date(), shape) }));
+                setActivePreset(preset);
+              }}
+            />
+          )}
           <div className="run-fields-vertical">
             {form.parameters.map((p) => (
               <ParameterField
                 key={p.name}
                 parameter={p}
                 value={values[p.name] ?? ""}
-                onChange={(next) => setValues((prev) => ({ ...prev, [p.name]: next }))}
+                onChange={(next) => {
+                  setValues((prev) => ({ ...prev, [p.name]: next }));
+                  if (isPresetParam(p.name)) setActivePreset(null);
+                }}
               />
             ))}
           </div>
