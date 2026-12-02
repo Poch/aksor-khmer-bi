@@ -1361,6 +1361,14 @@ button.access-chip {
   flex-direction: column;
 }
 
+/* "Last Month" / "Year to Date" above a two-period report's filters (PeriodPresetButtons). */
+.period-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 2px;
+}
+
 /* The report hasn't been run yet -- same box chrome as .report-viewer
    itself (border/radius/bg-panel) so the column doesn't visibly change
    shape once a real result replaces this placeholder. */
