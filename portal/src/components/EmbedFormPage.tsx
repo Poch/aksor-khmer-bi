@@ -4,8 +4,6 @@ import { api, ApiError, type EmbedAuth } from "../api";
 import { initialValue } from "../dateFormat";
 import type { EmbedForm } from "../types";
 import { ParameterField } from "./RunReportPage";
-import PeriodPresetButtons from "./PeriodPresetButtons";
-import { isPresetParam, presetShape, presetValues, type PeriodPreset } from "../periodPresets";
 import ReportSkeleton from "./ReportSkeleton";
 
 const ReportViewer = lazy(() => import("./ReportViewer"));
@@ -40,8 +38,6 @@ export default function EmbedFormPage({ reportId }: { reportId: string }) {
   const [submitted, setSubmitted] = useState<Record<string, string> | null>(null);
   const [runId, setRunId] = useState(0);
   const [busy, setBusy] = useState(false);
-  // The quick-select button whose dates are in the form; cleared as soon as a period date is edited by hand.
-  const [activePreset, setActivePreset] = useState<PeriodPreset | null>(null);
 
   useEffect(() => {
     function onMessage(event: MessageEvent) {
@@ -109,7 +105,6 @@ export default function EmbedFormPage({ reportId }: { reportId: string }) {
   const complete = visible.every(
     (p) => !p.required || ((p.options === null || p.options.length > 0) && (values[p.name] ?? "") !== ""),
   );
-  const shape = presetShape(visible);
   const dirty = submitted !== null && visible.some((p) => submitted[p.name] !== values[p.name]);
 
   function run(e: FormEvent) {
@@ -136,25 +131,13 @@ export default function EmbedFormPage({ reportId }: { reportId: string }) {
               <SlidersHorizontal size={13} aria-hidden="true" />
               Filters
             </div>
-            {shape && (
-              <PeriodPresetButtons
-                active={activePreset}
-                onPick={(preset) => {
-                  setValues((prev) => ({ ...prev, ...presetValues(preset, new Date(), shape) }));
-                  setActivePreset(preset);
-                }}
-              />
-            )}
             <div className="run-fields-vertical">
               {visible.map((p) => (
                 <ParameterField
                   key={p.name}
                   parameter={p}
                   value={values[p.name] ?? ""}
-                  onChange={(next) => {
-                    setValues((prev) => ({ ...prev, [p.name]: next }));
-                    if (isPresetParam(p.name)) setActivePreset(null);
-                  }}
+                  onChange={(next) => setValues((prev) => ({ ...prev, [p.name]: next }))}
                 />
               ))}
             </div>
