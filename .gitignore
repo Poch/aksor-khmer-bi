@@ -56,3 +56,6 @@ dist-kit/
 docker-compose.db.yml
 start-aksor-khmer-bi.bat
 docker-compose.db.yml
+
+# TypeScript incremental build cache
+*.tsbuildinfo
